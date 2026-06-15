@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice Generation System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .item-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        button {
+            cursor: pointer;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .btn-add { background-color: #27ae60; color: white; }
+        .btn-generate { background-color: #2980b9; color: white; width: 100%; margin-top: 15px; }
+        .btn-danger { background-color: #c0392b; color: white; }
+        
+        /* Invoice Preview Styles */
+        #invoice-preview {
+            margin-top: 30px;
+            padding: 20px;
+            border: 2px dashed #bdc3c7;
+            background: #fff;
+            display: none;
+        }
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+        th { background-color: #f2f2f2; }
+        .totals {
+            text-align: right;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Invoice Generator</h2>
+    
+    <div class="form-group">
+        <label for="clientName">Client Name:</label>
+        <input type="text" id="clientName" placeholder="John Doe" required>
+    </div>
+    <div class="form-group">
+        <label for="invoiceDate">Invoice Date:</label>
+        <input type="date" id="invoiceDate" required>
+    </div>
+
+    <label>Invoice Items:</label>
+    <div id="items-container">
+        <div class="item-row">
+            <input type="text" class="item-desc" placeholder="Item Description" required>
+            <input type="number" class="item-qty" placeholder="Qty" min="1" value="1" required>
+            <input type="number" class="item-price" placeholder="Price ($)" min="0" step="0.01" required>
+            <button type="button" class="btn-danger" onclick="removeItem(this)">X</button>
+        </div>
+    </div>
+    
+    <button type="button" class="btn-add" onclick="addItem()">+ Add Item</button>
+
+    <div class="form-group" style="margin-top: 15px;">
+        <label for="taxRate">Tax Rate (%):</label>
+        <input type="number" id="taxRate" value="10" min="0">
+    </div>
+
+    <button type="button" class="btn-generate" onclick="generateInvoice()">Generate Invoice</button>
+
+    <div id="invoice-preview">
+        <div class="invoice-header">
+            <div>
+                <h3>INVOICE</h3>
+                <p><strong>Billed To:</strong> <span id="preview-client"></span></p>
+            </div>
+            <div>
+                <p><strong>Date:</strong> <span id="preview-date"></span></p>
+                <p><strong>Invoice #:</strong> <span id="preview-number"></span></p>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Qty</th>
+                    <th>Unit Price</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody id="invoice-table-body">
+                </tbody>
+        </table>
+
+        <div class="totals">
+            <p>Subtotal: $<span id="preview-subtotal">0.00</span></p>
+            <p>Tax: $<span id="preview-tax">0.00</span></p>
+            <p><strong>Grand Total: $<span id="preview-grandtotal">0.00</span></strong></p>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
